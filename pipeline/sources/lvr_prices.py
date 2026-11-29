@@ -45,8 +45,11 @@ class LvrPrices(Source):
         used_for=["Home sale price"],
     )
 
+    SEASONS = SEASONS  # a subclass may cover other seasons (lvr_prices_past)
+    PERIOD = "2025 Q4 - 2026 Q3"
+
     def fetch(self, force=False):
-        for s in SEASONS:
+        for s in self.SEASONS:
             self.download(URL.format(s=s), _file(s), force=force, expect_binary=True)
 
     def process(self):
@@ -56,7 +59,7 @@ class LvrPrices(Source):
         seen: set[str] = set()
         unmatched: dict[str, int] = {}
         rows_read = 0
-        for s in SEASONS:
+        for s in self.SEASONS:
             with zipfile.ZipFile(self.raw_dir / _file(s)) as z:
                 manifest = csv.DictReader(io.StringIO(z.read("manifest.csv").decode("utf-8-sig")))
                 for m in manifest:
@@ -106,9 +109,9 @@ class LvrPrices(Source):
               f" and {len(citywide)} cities registered without districts ({sorted(citywide)})"
               + (f"; unmatched {unmatched}" if unmatched else ""))
         return {
-            "vintage": f"Registered sales, seasons {SEASONS[0]} - {SEASONS[-1]} (2025 Q4 - 2026 Q3)",
-            "_files": [_file(s) for s in SEASONS],
-            "seasons": SEASONS,
+            "vintage": f"Registered sales, seasons {self.SEASONS[0]} - {self.SEASONS[-1]} ({self.PERIOD})",
+            "_files": [_file(s) for s in self.SEASONS],
+            "seasons": self.SEASONS,
             "rule": RULE,
             "towns": out,
             "citywide": citywide,  # COUNTYCODE → the same statistics for cities whose sales carry no district

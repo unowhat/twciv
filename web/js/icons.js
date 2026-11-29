@@ -364,6 +364,15 @@ const RAW = {
   },
 
   // ---- resources (industry)
+  // a stock chart: bars and a rising line with an arrowhead
+  'r-listed': {
+    bg: '#a11c1a',
+    paths: [
+      T(rrect(3, 15, 3.6, 6, 0.6)), T(rrect(10.2, 12, 3.6, 9, 0.6)), T(rrect(17.4, 9, 3.6, 12, 0.6)),
+      S('M3 11.4l6-4.2 4.2 2.4 7.2-6.2', 2.2),
+      F(poly([[21.6, 2.2], [21.2, 7.8], [16.4, 3.6]])),
+    ],
+  },
   // a chip: a square die with pins on four sides
   'r-semiconductor': {
     bg: '#2a4f9a',
@@ -1070,6 +1079,9 @@ export const ALIASES = {
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
   'g-elections': 'l-elec-lead',
+  'l-pop-change': 'g-people',
+  'l-infants': 'l-age',
+  'l-home-change': 'l-home',
   'd-commercial_hub': 'd-commercial-hub',
   'd-industrial_zone': 'd-industrial-zone',
   'd-theater_square': 'd-theater-square',

@@ -2,6 +2,7 @@ import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
 import { electionSection } from "./elections.js";
+import { leadersSection } from "./leaders.js";
 import { yieldGrid, amenities, industries, gdpRow, gdpLabel, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
@@ -45,6 +46,7 @@ export function openCityPanel(city, ctx) {
       electionSection(city.id),
       { title: "產出", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
       living && { title: "宜居度與住房", html: living },
+      leadersSection(city.id),
       { title: "產業 · 就業分布", html: industries(city, nation) },
     ],
     foot: `資料來源：${esc(nation.vintage || "")}${nation.gdp_vintage ? `；${esc(gdpLabel(nation))}：${esc(nation.gdp_vintage)}` : ""}。

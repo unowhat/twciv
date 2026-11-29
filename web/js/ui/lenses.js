@@ -24,6 +24,7 @@ export function formatLensValue(lens, v) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "無資料";
     case "usd": return money(v);
     case "pct": return (v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%";
+    case "spct": return (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%"; // signed change (a fraction)
     case "pp": return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + " 個百分點"; // signed percentage points
     case "int": return intish(v) + (isDensity(lens.unit) ? DENSITY : lens.unit ? " " + lens.unit : "");
     case "minutes": return v.toFixed(0) + " 分鐘";

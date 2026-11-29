@@ -13,6 +13,7 @@ const GROUPS = [
   { id: "thermal", label: "發電廠", types: ["nuclear", "coal_plant", "gas_plant", "oil_plant", "geothermal"] },
   { id: "water", label: "水力", types: ["hydro", "pumped_storage"] },
   { id: "renew", label: "風力、太陽能與儲能", types: ["wind", "solar", "battery"] },
+  { id: "listed", label: "上市公司", types: ["listed"] },
   { id: "heavy", label: "重工業", types: ["semiconductor", "petrochemical", "steel", "panel", "cement"] },
   { id: "clusters", label: "產業聚落", types: ["machine_tools", "fasteners", "bicycle", "textiles", "tea"] },
   { id: "mines", label: "礦場", types: ["coal_mine", "gold", "copper", "iron", "silver", "platinum", "molybdenum", "lead_zinc", "rare_earths", "uranium"] },

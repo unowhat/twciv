@@ -169,6 +169,7 @@ class RisDemographics(Source):
                 "pop": pop,
                 "households": now[g]["households"],
                 "median_age": round(median_age(hist), 2),
+                "age_0": hist[0], "age_0_4": sum(hist[:5]),
                 "age_0_14": sum(hist[:15]), "age_15_64": sum(hist[15:65]), "age_65_up": sum(hist[65:]),
                 "pop15": edu[g]["pop15"], "degree": edu[g]["degree"],
                 "indigenous_pop": ind[g]["pop"], "indigenous_plain": ind[g]["plain"], "indigenous_mountain": ind[g]["mountain"],

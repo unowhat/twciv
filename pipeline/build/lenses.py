@@ -217,7 +217,8 @@ def dominant_group(counts: dict, order: list[str], national: dict) -> int | None
 
 RAMP = {
     "density": ["#1b1035", "#4b2377", "#9a3b8a", "#e0645e", "#f9b24a", "#fff3a8"],
-    "income": ["#3a1c0b", "#7a4413", "#b8781f", "#e3b23c", "#f6e27f", "#fffbe0"],
+    # green (low) to red (high): the colours Taiwan's stock boards use for down and up
+    "income": ["#1a7f3c", "#6dbb5a", "#d9e08a", "#f6c85f", "#ee7b3a", "#c8221f"],
     "home": ["#0b2a2e", "#165a5c", "#2f8f83", "#7cc29a", "#d4ecb0", "#ffffe0"],
     "poverty": ["#faebdd", "#f69c73", "#e83f3f", "#a11a5b", "#4c1d4b", "#03051a"],  # low income = bright
     "age": ["#00224e", "#35456c", "#666970", "#948e77", "#c8b866", "#fee838"],

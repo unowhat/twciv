@@ -14,6 +14,9 @@ Two kinds of site, because no single public file covers both:
   townships with an unusual number of establishments of one industry in the 2021 census (`ics_census_towns`).
   One item per township and type, sized by the number of establishments and placed on the township's centre hex.
 
+* **The 20 largest listed companies** by market value (`twse_companies`: shares issued × the latest closing
+  price), each on the centre hex of its head office's township.
+
 Which industries to show and the thresholds are choices made here (TYPES, HEAVY, CLUSTER); every number and
 position comes from the downloaded files.
 """
@@ -30,10 +33,19 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from ..sources._tw_towns import TownIndex
 from .lenses import representative_cells
 
-REQUIRES = ["world.json", "tw_boundaries", "moenv_ghg", "ics_census_towns"]
+REQUIRES = ["world.json", "tw_boundaries", "moenv_ghg", "ics_census_towns", "twse_companies"]
 PRODUCES = ["industry.json"]
 
-GHG, CENSUS = "moenv_ghg", "ics_census_towns"
+GHG, CENSUS, TWSE = "moenv_ghg", "ics_census_towns", "twse_companies"
+LISTED_TOP = 20
+LEADERS_PER_COUNTY = 3
+# The exchange's address of a few head offices has no township. These say which township such an address is in
+# (a science park or a road section lies in one township); the address itself is from the file.
+ADDRESS_TOWN = {
+    "新竹科學園區": ("新竹市", "東區"),
+    "台北市仁愛路四段": ("臺北市", "大安區"),
+    "台北市信義路一段": ("臺北市", "中正區"),
+}
 HEAVY_MIN_T = 500_000  # tonnes CO2e a year: a township's plants of one type together must reach this
 HEAVY_UNIT = "萬公噸 CO₂e／年"
 CLUSTER_SHARE = 0.03  # a township needs this share of the nation's establishments of the industry ...
@@ -73,6 +85,10 @@ def _t(id, name, emoji, color, what, heavy):
 
 
 TYPES = [
+    {"id": "listed", "name": "前 20 大公司", "category": "industry", "emoji": "📈", "icon": "r-listed", "color": "#c8221f",
+     "unit": "兆元", "source": TWSE,
+     "description": f"臺灣證券交易所上市公司中市值最大的 {LISTED_TOP} 家（已發行股數 × 最近交易日收盤價），標在總公司登記地址所在的"
+                    "鄉鎮市區中心。位置是總公司，不是工廠；多家公司在同一個鄉鎮市區時圖示會疊在一起。"},
     _t("semiconductor", "半導體", "💾", "#3d6fd6", "晶圓廠與封裝測試廠（積體電路製造業、半導體封裝及測試業）。", True),
     _t("petrochemical", "石化", "⚗️", "#b0563a", "煉油、石化原料、塑膠與人造纖維工廠。", True),
     _t("steel", "鋼鐵", "🏗️", "#6f7f8f", "鋼鐵冶鍊與軋延工廠。", True),
@@ -180,6 +196,32 @@ def build() -> None:
         if not picks:
             log["empty"].append(TYPE[t]["name"])
 
+    # --- the largest listed companies ----------------------------------------------------------------------------
+    twse = load_interim_payload(TWSE)
+    def town_of(c):
+        if c["town"]:
+            return c["town"]
+        hint = next((v for k, v in ADDRESS_TOWN.items() if c["address"].startswith(k)), None)
+        return towns.town(*hint) if hint else None
+
+    # The largest companies of each county: by the township of the head office, else by the county its address
+    # starts with (an address without a township still names its county).
+    leaders: dict[str, list] = defaultdict(list)
+    for c in twse["data"]["companies"]:
+        g = town_of(c)
+        county = g[:5] if g else towns.county(c["address"].replace("台", "臺")[:3])
+        if county and len(leaders[county]) < LEADERS_PER_COUNTY:
+            leaders[county].append({"name": c["name"], "code": c["code"], "cap": round(c["cap"])})
+
+    for rank, c in enumerate(twse["data"]["companies"][:LISTED_TOP], 1):
+        g = town_of(c)
+        pos = place_town(g) if g else None
+        if pos is None:
+            log["off_map"].append(f"{c['name']} {c['address']}")
+            continue
+        detail = f"市值第 {rank} 名 · 股票代號 {c['code']} · 總公司：{c['address']}"
+        items.append(item("listed", g, c["name"], round(c["cap"] / 1e12, 2), detail, pos))
+
     order = {t["id"]: i for i, t in enumerate(TYPES)}
     items.sort(key=lambda it: (order[it["type"]], -it["value"]))
 
@@ -198,9 +240,11 @@ def build() -> None:
         states[a] = summarise([it for it in items if it["state"] == a])
     used = [t for t in TYPES if national[t["id"]]["count"]]
     write_web("industry.json", {
-        "vintage": {GHG: ghg["vintage"], CENSUS: census["vintage"]},
-        "sources": [GHG, CENSUS],
+        "vintage": {GHG: ghg["vintage"], CENSUS: census["vintage"], TWSE: twse["vintage"]},
+        "sources": [GHG, CENSUS, TWSE],
         "types": used, "items": items,
+        "leaders": {"date": twse["data"]["date"], "source": TWSE, "counties": dict(sorted(leaders.items())),
+                    "note": f"總公司登記在本縣市的上市公司，市值＝已發行股數 × {twse['data']['date'].replace('-', '/')} 收盤價（臺灣證券交易所）。"},
         "summary": {"note": SUMMARY_NOTE, "national": {t["id"]: national[t["id"]] for t in used}, "states": states},
     })
     for t in used:

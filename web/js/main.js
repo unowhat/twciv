@@ -4,6 +4,7 @@ import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
 import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "./ui/tooltip.js";
+import { setLeaders } from "./ui/leaders.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
@@ -82,10 +83,10 @@ function mergeResources(base, extra) {
 }
 
 async function main() {
-  const [world, cities, nation, lenses, sources, baseResources, statesData, electionLenses, industry] = await Promise.all([
+  const [world, cities, nation, lenses, sources, baseResources, statesData, electionLenses, industry, extraLenses] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
-    loadJSON("election_lenses", true), loadJSON("industry", true),
+    loadJSON("election_lenses", true), loadJSON("industry", true), loadJSON("extra_lenses", true),
   ]);
   const resources = mergeResources(baseResources, industry);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
@@ -97,6 +98,12 @@ async function main() {
     lensFile.groups = [...(electionLenses.groups || []).filter((g) => !lensFile.groups.some((x) => x.id === g.id)), ...lensFile.groups];
     lensFile.lenses = [...extra, ...lensFile.lenses];
   }
+  // More lenses in the same shape (pipeline/build/more_lenses.py): added to the groups they name, after the others.
+  if (extraLenses && Array.isArray(extraLenses.lenses)) {
+    const have = new Set(lensFile.lenses.map((l) => l.id));
+    lensFile.lenses = [...lensFile.lenses, ...extraLenses.lenses.filter((l) => !have.has(l.id)).map((l) => ({ vintage: extraLenses.vintage, ...l }))];
+  }
+  setLeaders(industry?.leaders || null);
   const w = prepareWorld(world, cities, { resources });
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,

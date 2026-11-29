@@ -2,6 +2,7 @@ import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
 import { electionSection } from "./elections.js";
+import { leadersSection } from "./leaders.js";
 import { yieldGrid, amenities, industries, gdpRow, gdpLabel, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
 /**
@@ -45,6 +46,7 @@ export function openStatePanel(idx, ctx) {
       electionSection(geo.fips),
       st.yields && { title: "產出 · 縣市排名", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       living && { title: "宜居度與住房", html: living },
+      leadersSection(geo.fips),
       st.jobs && { title: "主要產業 · 就業分布", html: industries(st, nation, 8) },
       { title: cities.length > 1 ? "最大的城市" : "城市", html: cityRows },
       !hasEcon && { title: "資料", html: `<p class="muted">這一版資料沒有縣市統計（缺少 states.json）。</p>` },
