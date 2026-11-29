@@ -4,7 +4,7 @@
 // (macOS / iOS: Songti TC, PingFang TC; Windows: Microsoft JhengHei; Android / Linux: Noto). A generic family
 // (system-ui, serif) goes last because it brings its own CJK fallback, which can pick Simplified or Japanese glyph shapes.
 export const SERIF =
-  '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "PingFang TC", "Microsoft JhengHei", serif';
+  '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Kaiti TC", "BiauKai", "DFKai-SB", "標楷體", "AR PL UKai TW", "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "PingFang TC", "Microsoft JhengHei", serif';
 export const SANS =
   '"Helvetica Neue", "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif';
 // Small map text (banner names, plaques, tabs): Latin serif capitals as in the original, Chinese in a sans (黑體) face,

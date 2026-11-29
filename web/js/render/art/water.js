@@ -98,46 +98,37 @@ const newCanvas = (wd, ht) => {
 // Two screen-space patterns with sizes that don't share a small common multiple (128 and 211 css px), so the
 // repetition is hard to spot: crisp wave marks (a pale crest over a dark trough) and soft light/dark mottling.
 
-const WAVE_TILE = 128, MOTTLE_TILE = 211;
+const SEIGAIHA_R = 22; // css px: radius of one wave fan
+const WAVE_TILE_W = SEIGAIHA_R * 2, WAVE_TILE_H = SEIGAIHA_R, MOTTLE_TILE = 211;
 let patterns = null; // {ctx, dpr, waves, mottle}
 
+/**
+ * The wave pattern: 青海波, rows of overlapping fans of concentric arcs, each row half a fan to the side of the one
+ * above it and in front of it. Drawn back to front; each fan first erases what it covers, so the tile stays
+ * transparent between the lines and sits on any water colour.
+ */
 function makeWaveTile(dpr) {
-  const size = WAVE_TILE;
-  const cv = newCanvas(Math.round(size * dpr), Math.round(size * dpr));
+  const R = SEIGAIHA_R, W = WAVE_TILE_W, H = WAVE_TILE_H;
+  const cv = newCanvas(Math.round(W * dpr), Math.round(H * dpr));
   const g = cv.getContext("2d");
   g.scale(dpr, dpr);
   g.lineCap = "round";
-  g.lineJoin = "round";
-  const marks = [];
-  for (let k = 0; k < 15; k++) {
-    marks.push({
-      x: hash01(k, 41) * size, y: hash01(k, 42) * size,
-      len: 6 + hash01(k, 43) * 9, a: 0.07 + hash01(k, 44) * 0.09, kind: hash01(k, 45) < 0.35 ? 2 : hash01(k, 45) < 0.7 ? 1 : 0,
-    });
-  }
-  // kind 0: one crescent, 1: a double hump, 2: two stacked crescents (a little swell)
-  const crest = (x, y, len) => {
-    g.moveTo(x - len, y + len * 0.12);
-    g.quadraticCurveTo(x, y - len * 0.38, x + len, y + len * 0.12);
-  };
-  const hump = (x, y, len) => {
-    g.moveTo(x - len, y);
-    g.quadraticCurveTo(x - len / 2, y - len * 0.36, x, y);
-    g.quadraticCurveTo(x + len / 2, y - len * 0.36, x + len, y);
-  };
-  const shape = (m, ox, oy, dy) => {
-    const x = m.x + ox, y = m.y + oy + dy;
-    if (m.kind === 1) hump(x, y, m.len * 0.75);
-    else crest(x, y, m.len * 0.6);
-    if (m.kind === 2) crest(x + m.len * 0.35, y + m.len * 0.55, m.len * 0.42);
-  };
-  for (const pass of [0, 1]) {
-    for (const m of marks) {
+  for (let row = -2; row <= 4; row++) {
+    const y = row * (R / 2);
+    for (let k = -1; k <= 2; k++) {
+      const x = k * 2 * R + (row % 2 ? R : 0);
+      g.globalCompositeOperation = "destination-out";
       g.beginPath();
-      for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) shape(m, ox, oy, pass ? 0 : 1.1);
-      g.strokeStyle = pass ? `rgba(196,230,252,${m.a})` : `rgba(4,22,40,${m.a * 0.9})`;
-      g.lineWidth = pass ? 1 : 1.2;
-      g.stroke();
+      g.arc(x, y, R, 0, Math.PI * 2);
+      g.fill();
+      g.globalCompositeOperation = "source-over";
+      [1, 0.74, 0.48, 0.22].forEach((f, n) => {
+        g.beginPath();
+        g.arc(x, y, R * f - 0.6, Math.PI, Math.PI * 2);
+        g.strokeStyle = n === 0 ? "rgba(226,244,252,0.30)" : `rgba(206,236,250,${0.20 - n * 0.03})`;
+        g.lineWidth = n === 0 ? 1.3 : 1;
+        g.stroke();
+      });
     }
   }
   return cv;
@@ -187,7 +178,7 @@ export function drawOceanTexture(ctx, vp, opts = {}) {
   ctx.fillStyle = patterns.mottle;
   ctx.fillRect(0, 0, W, H);
   // Zoomed far out the marks are as big as a state: keep them quieter there.
-  ctx.globalAlpha = Rpx < 6 ? 0.55 : Rpx < 10 ? 0.75 : 1;
+  ctx.globalAlpha = Rpx < 6 ? 0.6 : Rpx < 10 ? 0.8 : 1;
   patterns.waves.setTransform(new DOMMatrix([1, 0, 0, 1, ox, oy]));
   ctx.fillStyle = patterns.waves;
   ctx.fillRect(0, 0, W, H);

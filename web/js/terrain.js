@@ -38,6 +38,8 @@ export const DEFAULT_TABLES = {
   ],
 };
 
+const WATER_THEME = { 1: "#1d5f96", 2: "#3f9cc0", 3: "#4aa6c9" }; // open sea, coastal water, lakes
+
 // Cover ids (fixed by the data contract).
 export const COVER = {
   NONE: 0, DECIDUOUS: 1, EVERGREEN: 2, MIXED: 3, SCRUB: 4, GRASS: 5, PASTURE: 6, CROP: 7, WETLAND: 8, URBAN: 9,
@@ -52,6 +54,8 @@ export function resolveTables(tables) {
     for (const t of tables?.[key] || []) byId.set(t.id, { ...(byId.get(t.id) || {}), ...t });
     out[key] = [...byId.values()].sort((a, b) => a.id - b.id);
   }
+  // The map's own water palette (a brighter, print-like blue), whatever colours the data file carries.
+  for (const t of out.water) if (WATER_THEME[t.id]) t.color = WATER_THEME[t.id];
   return out;
 }
 
@@ -74,5 +78,5 @@ export function elevColor(elev) {
   return ELEV_STOPS[ELEV_STOPS.length - 1][1];
 }
 
-export const OCEAN_DEEP = parseHex("#0d2a47");
-export const OCEAN_DEEP_CSS = "#0d2a47";
+export const OCEAN_DEEP = parseHex("#123f73");
+export const OCEAN_DEEP_CSS = "#123f73";
