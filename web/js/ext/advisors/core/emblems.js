@@ -2,6 +2,12 @@
 import { esc } from "./util.js";
 
 const GLYPHS = {
+  // a ballot dropping into a ballot box
+  elections: `<path d="M24 13h16v15H24z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.4" stroke-linejoin="round" transform="rotate(-8 32 20)"/>
+    <path d="m27.5 20 3 3 6-6.5" fill="none" stroke="#b03a2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 32 20)"/>
+    <path d="M13 30h38v21H13z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M22 30h20" stroke="#2a1d08" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M13 37h38" stroke="#8a6a2c" stroke-width="1"/>`,
   // lightning bolt over a small derrick-like base
   energy: `<path d="M35.5 12 20 35h10.5L27 52l17-25H33z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.6" stroke-linejoin="round"/>`,
   // a classical bank: pediment, four columns, plinth

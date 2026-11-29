@@ -375,12 +375,12 @@ function fitAlong(w, s, a, ang, text, cap) {
 // resources.json → {types, typeById, byCell: Map<cell, items sorted best-first>, norm: Map<item, 0..1>}.
 // Null if not loaded. Priority: energy > minerals > agriculture, then the biggest site (value relative to the
 // largest site of the same type, so MW and tonnes compare), then the type order in resources.json.
-export const RESOURCE_CATEGORY_RANK = { energy: 0, mineral: 1, agri: 2 };
+export const RESOURCE_CATEGORY_RANK = { energy: 0, industry: 1, mineral: 2, agri: 3 };
 
 function prepareResources(res) {
   if (!res || !Array.isArray(res.items) || !Array.isArray(res.types)) return null;
   const typeById = new Map(res.types.map((t, k) => [t.id, {
-    ...t, rank: k, rgb: parseHex(t.color || "#c9a45c"), cat: RESOURCE_CATEGORY_RANK[t.category] ?? 3, max: 0,
+    ...t, rank: k, rgb: parseHex(t.color || "#c9a45c"), cat: RESOURCE_CATEGORY_RANK[t.category] ?? 4, max: 0,
   }]));
   for (const it of res.items) {
     const t = typeById.get(it.type);

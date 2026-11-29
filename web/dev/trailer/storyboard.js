@@ -5,7 +5,7 @@
 export const CONFIG = {
   title: "臺灣",
   subtitle: "畫成策略遊戲地圖，全部取自真實公開資料",
-  url: "i-am-alvin.github.io/taiwanciv", // shown big on the end card ("" shows the cta line instead)
+  url: "unowhat.github.io/twciv", // shown big on the end card ("" shows the cta line instead)
   cta: "開放原始碼 · 連結在下方", // shown on the end card instead while url is empty ("" hides the line)
 };
 

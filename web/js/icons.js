@@ -363,6 +363,90 @@ const RAW = {
     ],
   },
 
+  // ---- resources (industry)
+  // a chip: a square die with pins on four sides
+  'r-semiconductor': {
+    bg: '#2a4f9a',
+    paths: [
+      TS('M8 2.6v3M12 2.6v3M16 2.6v3M8 18.4v3M12 18.4v3M16 18.4v3M2.6 8h3M2.6 12h3M2.6 16h3M18.4 8h3M18.4 12h3M18.4 16h3', 1.6),
+      F(rrect(5.6, 5.6, 12.8, 12.8, 1.6)),
+      D(rrect(9, 9, 6, 6, 0.6), 1.2),
+    ],
+  },
+  // a refinery: a flask-shaped column, a tall stack and a flame
+  'r-petrochemical': {
+    bg: '#8a3f26',
+    paths: [
+      T(rrect(15.4, 6.4, 3, 15, 0.6)),
+      F('M9.2 3.4h3.6v5.2l4 9.6a2.4 2.4 0 0 1-2.2 3.4H7.4a2.4 2.4 0 0 1-2.2-3.4l4-9.6Z'),
+      F('M17 1.4c.2 1.2 1.6 1.8 1.6 3.4a1.7 1.7 0 0 1-3.4 0c0-1.4 1.2-2 1.8-3.4Z'),
+      D('M7 15.2h8', 1.2),
+    ],
+  },
+  // an I-beam
+  'r-steel': {
+    bg: '#4f5c6a',
+    paths: [
+      F(rrect(3.4, 4, 17.2, 4, 0.8)), F(rrect(3.4, 16, 17.2, 4, 0.8)), F(rrect(9.8, 7.6, 4.4, 8.8, 0.2)),
+      D('M3.6 6h16.8M3.6 18h16.8', 1),
+    ],
+  },
+  // a flat screen on a stand
+  'r-panel': {
+    bg: '#1f6f7a',
+    paths: [
+      F(rrect(2.6, 4, 18.8, 12.4, 1.4)),
+      T(rrect(10.4, 16.4, 3.2, 3, 0.2)), F(rrect(6.8, 19.2, 10.4, 2, 0.8)),
+      D('M6 13l4-5M10.6 13l3-3.6', 1.3),
+    ],
+  },
+  // a cement silo with a conveyor
+  'r-cement': {
+    bg: '#6f6a5c',
+    paths: [
+      F('M5 21.4V8.2a3.6 3.6 0 0 1 7.2 0v13.2Z'),
+      T('M12.8 21.4V11l7.6-5.4 1.4 2-6 4.4v9.4Z'),
+      D('M5.2 12h6.8M5.2 16h6.8', 1.1),
+    ],
+  },
+  // a gear
+  'r-machine_tools': { bg: '#6f5626', paths: [F(gear(12, 12, 8, 10, 7.2, 3))] },
+  // a hex bolt seen from the side
+  'r-fasteners': {
+    bg: '#5a6470',
+    paths: [
+      F(poly([[6.4, 2.6], [17.6, 2.6], [19.6, 5.6], [17.6, 8.6], [6.4, 8.6], [4.4, 5.6]])),
+      F(rrect(9.4, 8.4, 5.2, 13, 1)),
+      D('M9.6 11.6l5-1.4M9.6 14.6l5-1.4M9.6 17.6l5-1.4', 1.2),
+    ],
+  },
+  // a bicycle: two wheels and a frame
+  'r-bicycle': {
+    bg: '#2a7460',
+    paths: [
+      S(circle(6, 15.6, 4) + circle(18, 15.6, 4), 1.8),
+      S('M6 15.6l3.6-7.2h6l2.4 7.2M9.6 8.4l3.4 7.2h-7M15.6 8.4l-2.6 7.2M8.2 6.4h3M14.6 5.6l1 2.8', 1.8),
+    ],
+  },
+  // a spool of thread
+  'r-textiles': {
+    bg: '#8a3f76',
+    paths: [
+      F(rrect(5.4, 2.8, 13.2, 3.2, 1)), F(rrect(5.4, 18, 13.2, 3.2, 1)),
+      T(rrect(7.6, 6, 8.8, 12, 0.4)),
+      D('M7.8 8.6h8.4M7.8 11.2h8.4M7.8 13.8h8.4M7.8 16.4h8.4', 1.1),
+    ],
+  },
+  // a tea leaf over a cup
+  'r-tea': {
+    bg: '#3f7426',
+    paths: [
+      F('M12 1.8c4.2 2.2 5.4 6 3.6 9.6-1 .9-2.2 1.3-3.6 1.3s-2.6-.4-3.6-1.3C6.6 7.8 7.8 4 12 1.800Z'),
+      D('M12 3.6v8.4', 1.1),
+      F('M4.4 14h15.2c0 4.4-3 7.6-7.6 7.6S4.4 18.400 4.400 14Z'),
+    ],
+  },
+
   // ---- resources (power)
   'r-nuclear': {
     bg: '#6b5f14',
@@ -838,6 +922,53 @@ const RAW = {
     ],
   },
 
+  // ---- election lenses (group 選舉)
+  // a ballot box with a ballot going in
+  'l-elec-lead': {
+    bg: '#8a2f2b',
+    paths: [
+      T(poly(rot([[8.6, 2.2], [15.4, 2.2], [15.4, 9.6], [8.6, 9.6]], 12, 6, -8))),
+      F(rrect(3.2, 10.4, 17.6, 11.2, 1.4)),
+      D('M7.6 10.6h8.8', 1.6),
+    ],
+  },
+  // a balance: two pans on a beam
+  'l-elec-margin': {
+    bg: '#3d5a8a',
+    paths: [
+      S('M12 3.4v16.4M4.4 7.2h15.2', 2.2),
+      F('M1.6 13.6h7.2a3.6 3.6 0 0 1-7.2 0ZM15.2 11.2h7.2a3.6 3.6 0 0 1-7.2 0Z'),
+      TS('M5.2 7.2l-2.4 6.4M5.2 7.2l2.4 6.4M18.8 7.2l-2.4 4M18.8 7.2l2.4 4', 1.2),
+      F(rrect(7.6, 19.4, 8.8, 2.4, 0.8)),
+    ],
+  },
+  // two arrows going round: a seat changing hands
+  'l-elec-flip': {
+    bg: '#6a4a8a',
+    paths: [
+      S('M19.6 10.4a7.8 7.8 0 0 0-14-3.2M4.4 13.6a7.8 7.8 0 0 0 14 3.2', 2.2),
+      F(poly([[2.6, 3.6], [8.4, 4.6], [4.2, 9.4]])),
+      F(poly([[21.4, 20.4], [15.6, 19.4], [19.8, 14.6]])),
+    ],
+  },
+  // a raised hand
+  'l-elec-turnout': {
+    bg: '#5a4a9a',
+    paths: [
+      F('M8 22v-6.4L5 11.2a1.5 1.5 0 0 1 2.4-1.8L9 11.2V4.4a1.5 1.5 0 0 1 3 0v-1a1.5 1.5 0 0 1 3 0v1.4a1.5 1.5 0 0 1 3 0V15c0 2.6-.8 4.6-1.6 7Z'),
+      D('M12 4.4v6.2M15 4.8v5.8', 1.1),
+    ],
+  },
+  // an atom: a nucleus and two orbits
+  'l-ref-nuclear': {
+    bg: '#a8641a',
+    paths: [
+      TS(ellipse(12, 12, 10, 4.2, 45), 1.6),
+      S(ellipse(12, 12, 10, 4.2, -45), 1.6),
+      F(circle(12, 12, 2.6)),
+    ],
+  },
+
   // ---- county lenses
   'l-faith': {
     bg: '#5a3a7a',
@@ -938,6 +1069,7 @@ export const ALIASES = {
   'm-fort': 'm-army',
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
+  'g-elections': 'l-elec-lead',
   'd-commercial_hub': 'd-commercial-hub',
   'd-industrial_zone': 'd-industrial-zone',
   'd-theater_square': 'd-theater-square',

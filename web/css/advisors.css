@@ -400,3 +400,7 @@ body.adv-tip-on #tooltip { display: none !important; }
 .adv-olist li { margin: 2px 0; }
 .adv-olist b { font-weight: 600; color: var(--ink); }
 .adv-cols-chart svg { height: 110px; }
+
+/* elections advisor */
+.adv-flip { font-size: 10px; padding: 0 4px; border-radius: 3px; color: #1a1206; background: linear-gradient(180deg, #ffe9a8, #e0b24a); margin-left: 2px; }
+.adv-root .el-party { font-size: inherit; color: inherit; }

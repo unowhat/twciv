@@ -1,6 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
+import { electionSection } from "./elections.js";
 import { yieldGrid, amenities, industries, gdpRow, gdpLabel, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
 /**
@@ -41,6 +42,7 @@ export function openStatePanel(idx, ctx) {
     sub: [st.name_en || geo.name_en, abbr, geo.fips ? `縣市代碼 ${geo.fips}` : ""].filter(Boolean).map(esc).join(" · "),
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
+      electionSection(geo.fips),
       st.yields && { title: "產出 · 縣市排名", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       living && { title: "宜居度與住房", html: living },
       st.jobs && { title: "主要產業 · 就業分布", html: industries(st, nation, 8) },

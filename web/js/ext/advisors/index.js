@@ -17,7 +17,8 @@ import { esc, el } from "./core/util.js";
 import { icon } from "../../ui/icon.js";
 
 export const ADVISORS = [
-  { id: "energy", name: "能源與資源", role: "能源大臣", color: "#d98a2b", dark: "#3a1f08", blurb: "電力從哪裡來：各類電廠的位置與裝置容量。", load: () => import("./views/energy.js") },
+  { id: "elections", needs: "elections", name: "選舉", role: "選務總長", color: "#d9534f", dark: "#3a0c0a", blurb: "2026 地方選舉：誰當選、哪裡翻盤、各鄉鎮怎麼投，以及同日的核電公投。", load: () => import("./views/elections.js") },
+  { id: "energy", name: "能源與資源", role: "能源大臣", color: "#d98a2b", dark: "#3a1f08", blurb: "電力從哪裡來，重工業與產業聚落又在哪裡。", load: () => import("./views/energy.js") },
   { id: "economy", name: "經濟", role: "財政大臣", color: "#c9a43a", dark: "#3a2c08", blurb: "各縣市的生產毛額與產業結構，以及領先的城市。", load: () => import("./views/economy.js") },
   { id: "people", name: "人口", role: "戶政總管", color: "#c46a4f", dark: "#3a140c", blurb: "人住在哪裡、往哪裡移動，各地的年齡結構又是如何。", load: () => import("./views/people.js") },
   { id: "prosperity", name: "所得與住房", role: "民生總管", color: "#3f9c82", dark: "#082a22", blurb: "所得、房價與失業，以及過得比較辛苦的地方。", load: () => import("./views/prosperity.js") },
@@ -32,6 +33,7 @@ const byId = new Map(ADVISORS.map((a) => [a.id, a]));
 // The council picker groups its advisors (any advisor not listed here is added to the last group).
 const COUNCIL = (() => {
   const g = [
+    { label: "選舉", ids: ["elections"] },
     { label: "財富與工作", ids: ["economy", "prosperity", "commerce", "energy"] },
     { label: "人口與土地", ids: ["people", "knowledge", "culture", "land"] },
     { label: "國防", ids: ["military"] },

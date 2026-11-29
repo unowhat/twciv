@@ -3,7 +3,7 @@ import { icon } from "../ui/icon.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "⌘" : "Ctrl";
-const SOURCE_URL = "https://github.com/i-am-alvin/taiwanciv";
+const SOURCE_URL = "https://github.com/unowhat/twciv";
 const UPSTREAM_URL = "https://karpathy.ai/usaciv/"; // the original this site is ported from
 
 const ROWS = [
@@ -42,7 +42,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">每個數字都來自公開資料：開啟<b>資料年鑑</b>可查閱來源。
       網址列的連結隨時能重新開啟目前這個畫面。
-      原始碼：<a href="${SOURCE_URL}" target="_blank" rel="noopener">github.com/i-am-alvin/taiwanciv</a>（MIT 授權）。
+      原始碼：<a href="${SOURCE_URL}" target="_blank" rel="noopener">github.com/unowhat/twciv</a>（MIT 授權；臺灣版移植自 <a href="https://github.com/i-am-alvin/taiwanciv" target="_blank" rel="noopener">i-am-alvin/taiwanciv</a>）。
       改編自 Andrej Karpathy 的 <a href="${UPSTREAM_URL}" target="_blank" rel="noopener">usaciv</a>（MIT 授權）。</p>`;
 
   const close = () => {

@@ -544,6 +544,30 @@ function inFocus(focus, city, sel) {
   return focus === city.id;
 }
 
+/**
+ * The election seal: a small disc in the winning party's colour on the plate's corner; a seat that changed party
+ * gets a bright outer ring. mark = {color, flipped}.
+ */
+function paintMark(ctx, cx, cy, mark) {
+  const r = 5.2;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = mark.flipped ? "#fff3c4" : "#2a2114";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = mark.color || "#9a9aa8";
+  ctx.fill();
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.stroke();
+  ctx.restore();
+}
+
 const badgeRGB = new Map(); // "#rrggbb" → [r, g, b]
 /** The city's type badge from state.cityBadges, with its colour as rgb; null when it has none. */
 function badgeFor(badges, city) {
@@ -684,6 +708,8 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       paintBanner(ctx, x, y, width, m, L, col, flags);
       ctx.restore();
     }
+    const mark = state.cityMarks?.get?.(String(city.id));
+    if (mark) paintMark(ctx, x + 1, y + 1, mark);
     ctx.globalAlpha = 1;
 
     hits.push({ x, y: y - tab, w: width, h: height + tab, city, specialty: m.spec?.key ?? null });

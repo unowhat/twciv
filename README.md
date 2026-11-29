@@ -1,6 +1,8 @@
 # taiwanciv 臺灣文明地圖：用公開資料畫成策略遊戲地圖的臺灣
 
-**線上版：[i-am-alvin.github.io/taiwanciv](https://i-am-alvin.github.io/taiwanciv/)** · 原始碼：本 repo（站內說明 `?` 也有下載連結）
+**線上版：[unowhat.github.io/twciv](https://unowhat.github.io/twciv/)** · 原始碼：本 repo
+
+本 repo 是 [i-am-alvin/taiwanciv](https://github.com/i-am-alvin/taiwanciv)（MIT）的延伸版，加上 2026 地方選舉、核電公投與產業資源。
 
 ![策略遊戲風格的臺灣六角格地圖：地形、河川、縣市名稱與城市橫幅](docs/images/hero.jpg)
 
@@ -22,6 +24,24 @@
     <td><img src="web/og-image.png" alt="全臺灣的分享卡片"></td>
   </tr>
 </table>
+
+## 這個版本多了什麼
+
+- **2026 地方選舉**（2026/11/28，中選會計票結果）：城市橫幅上的政黨色章（亮框＝政黨輪替）、上方列的縣市長席次、
+  城市與縣市面板裡的得票、與 2022 年的比較、議會席次與公投結果，以及一位**選舉顧問**。濾鏡新增「選舉」一組：
+  領先政黨、綠藍差距、政黨變化、投票率。
+- **核電公投**（同日的全國性公民投票第 22 案）：各鄉鎮市區的同意率濾鏡，面板與顧問裡都有。
+- **產業資源**：半導體、石化、鋼鐵、面板、水泥（環境部各工廠的溫室氣體申報排放量，位置取自列管事業資料），以及
+  工具機、螺絲螺帽、自行車、紡織成衣、製茶的聚落（2021 年普查的場所單位數）。和電廠一樣畫在六角格上。
+
+```bash
+uv run python -m pipeline fetch cec_2026_local cec_2026_referendum cec_2022_local moenv_ghg ics_census_towns tw_boundaries
+uv run python -m pipeline process cec_2026_local cec_2026_referendum cec_2022_local moenv_ghg ics_census_towns tw_boundaries
+uv run python -m pipeline build elections industry catalog --force     # 只重建這幾個檔案，其他資料沿用 repo 內的版本
+```
+
+資料格式見 [docs/DATA_CONTRACTS.md](docs/DATA_CONTRACTS.md) 的 elections.json、election_lenses.json；industry.json 與
+resources.json 同格式，載入時併入資源。
 
 ## 有什麼
 

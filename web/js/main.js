@@ -35,7 +35,7 @@ async function loadJSON(name, optional = false) {
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
-const EAGER_DATA = ["infrastructure", "wonders", "trade"];
+const EAGER_DATA = ["infrastructure", "wonders", "trade", "elections"];
 // Files this build leaves out on purpose (docs/PORTING.md: no military layer for Taiwan). loadData() answers null
 // for them without a request, so nothing logs a 404 and every consumer takes its "no data" path.
 const OMITTED_DATA = new Set(["military"]);
@@ -52,12 +52,51 @@ const DOUBLE_MS = 260;
 const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
+/**
+ * resources.json plus industry.json (pipeline/build/industry.py, same shape): one resources object, the power
+ * plants' types first. Either file may be missing.
+ */
+function mergeResources(base, extra) {
+  const ok = (r) => r && Array.isArray(r.types) && Array.isArray(r.items);
+  if (!ok(extra)) return base;
+  if (!ok(base)) return extra;
+  const have = new Set(base.types.map((t) => t.id));
+  const types = extra.types.filter((t) => !have.has(t.id));
+  const ids = new Set(types.map((t) => t.id));
+  const states = { ...(base.summary?.states || {}) };
+  for (const [abbr, s] of Object.entries(extra.summary?.states || {})) states[abbr] = { ...(states[abbr] || {}), ...s };
+  const asObj = (v) => (v && typeof v === "object" ? v : {});
+  return {
+    ...base,
+    vintage: { ...asObj(base.vintage), ...asObj(extra.vintage) },
+    sources: [...new Set([...(base.sources || []), ...(extra.sources || [])])],
+    types: [...base.types, ...types],
+    items: [...base.items, ...extra.items.filter((it) => ids.has(it.type))],
+    summary: {
+      ...(base.summary || {}),
+      note: [base.summary?.note, extra.summary?.note].filter(Boolean).join(""),
+      national: { ...(base.summary?.national || {}), ...(extra.summary?.national || {}) },
+      states,
+    },
+  };
+}
+
 async function main() {
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
+  const [world, cities, nation, lenses, sources, baseResources, statesData, electionLenses, industry] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+    loadJSON("election_lenses", true), loadJSON("industry", true),
   ]);
+  const resources = mergeResources(baseResources, industry);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
+  // The election lenses are a separate file in the lenses.json shape (pipeline/build/elections.py): their group
+  // goes first in the picker. Each lens carries its own vintage for the legend.
+  if (electionLenses && Array.isArray(electionLenses.lenses)) {
+    const have = new Set(lensFile.lenses.map((l) => l.id));
+    const extra = electionLenses.lenses.filter((l) => !have.has(l.id)).map((l) => ({ vintage: electionLenses.vintage, ...l }));
+    lensFile.groups = [...(electionLenses.groups || []).filter((g) => !lensFile.groups.some((x) => x.id === g.id)), ...lensFile.groups];
+    lensFile.lenses = [...extra, ...lensFile.lenses];
+  }
   const w = prepareWorld(world, cities, { resources });
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,

@@ -24,6 +24,7 @@ export function formatLensValue(lens, v) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "無資料";
     case "usd": return money(v);
     case "pct": return (v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%";
+    case "pp": return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0) + " 個百分點"; // signed percentage points
     case "int": return intish(v) + (isDensity(lens.unit) ? DENSITY : lens.unit ? " " + lens.unit : "");
     case "minutes": return v.toFixed(0) + " 分鐘";
     case "years": return v.toFixed(1) + " 歲";
@@ -43,7 +44,9 @@ export function formatLensTick(lens, t, k = -1) {
   const v = lens.format === "int" && Number.isFinite(raw) ? Math.round(raw) : raw; // a count never reads "4.5"
   const short = (lens.format === "int" || lens.format === "float") && lens.unit && unitWidth(lens.unit) > 4
     ? { ...lens, unit: null } : lens;
-  let s = formatLensValue(short, v);
+  let s = lens.format === "pp" && Number.isFinite(v)
+    ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(0) // the unit (百分點) is on the legend's unit line
+    : formatLensValue(short, v);
   const zero = Number.isFinite(v) && Math.abs(v) < 1e-9;
   if (zero) s = s.replace(/^((?:NT)?\$?)0\.0+(?!\d)/, (_, d) => d + "0");
   if (k === 0 && !zero) s = "≤ " + s;
@@ -60,7 +63,7 @@ export function lensValueAt(lens, t) {
 
 const TERRAIN = { id: null, icon: "terrain", emoji: "🗺️", name: "地形" };
 const RECENT_KEY = "taiwanciv.recentLenses";
-const DEFAULT_RECENT = ["density", "income", "bachelors"];
+const DEFAULT_RECENT = ["elec_lead", "density", "income"]; // ids that are not in the data are skipped
 const BINS = 40;
 const SCALE_HINT = "把游標移到色階上或拖曳，地圖只顯示那段範圍";
 const CAT_HINT = "點擊其中一類，地圖只顯示該類";

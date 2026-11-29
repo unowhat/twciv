@@ -2,6 +2,7 @@ import { esc, int, popShort, compact, hasCJK } from "../format.js";
 import { formatLensValue } from "./lenses.js";
 import { glyph } from "./icon.js";
 import { FOREIGN } from "../world.js";
+import { electionTipLine } from "./elections.js";
 
 const el = () => document.getElementById("tooltip");
 
@@ -34,6 +35,9 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
       : !stateShown ? county : hasCJK(stateShown + county) ? stateShown + county : `${county}, ${stateShown}`;
     if (place) lines.push(esc(place));
     if (lens) lines.push(`${glyph(lens, 13)} ${esc(lens.name)}：<b>${esc(formatLensValue(lens, lens.values[i]))}</b>`);
+    // Under an election lens: who led in this township (elections.json; nothing when the file is absent).
+    const tip = lens?.group === "elections" ? electionTipLine(raw, i) : "";
+    if (tip) lines.push(tip);
   } else if (o === FOREIGN) {
     lines.push(`<span class="muted">境外（沒有資料）</span>`);
   }

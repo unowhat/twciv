@@ -832,3 +832,71 @@ when renaming a field in those files.
 
 **Lenses.** Legend ticks print numbers only (plus short units: %, $, min, /km²); a longer `unit` is printed once under
 the ticks, so keep `unit` a plain phrase ("adherents per 100 residents"), not part of the number. `lens.note` is shown in the legend; `format: "category"` lenses get a swatch legend (see lenses.json).
+
+## elections.json and election_lenses.json
+
+Produced by `pipeline/build/elections.py` from `cec_2026_local` (the Central Election Commission's count of the
+28 November 2026 local elections), `cec_2022_local` (the 2022 results, for comparison) and `cec_2026_referendum`
+(national referendum case 22, voted the same day). Both files are optional: without them the app has no election
+lenses, seals, panel blocks or advisor.
+
+Party ids: `kmt`, `dpp`, `tpp`, `npp`, `ind` (無黨籍及未經政黨推薦) and `other` (every other party). A candidate's
+party is the one that nominated them. Shares named `pct`, `margin`, `turnout`, `lead_pct`, `dpp`, `kmt` are
+**percent** (53.72), as the Commission prints them; `agree_share` and `ref_agree` are fractions (0..1).
+
+```jsonc
+{
+  "election": {"name": "115年地方公職人員選舉", "date": "2026-11-28", "data_time": "11/29 00:21",
+               "stations": [18248, 18248],            // polling stations reported / in all
+               "note": "...", "party_note": "...", "source": "cec_2026_local",
+               "prev": {"name": "...", "date": "2022-11-26", "source": "cec_2022_local"}},
+  "parties": [{"id": "kmt", "name": "中國國民黨", "short": "國民黨", "color": "#2f6fd0"}],   // only parties that appear
+  "nation": {
+    "mayors": [{"party": "kmt", "seats": 11, "prev_seats": 14, "votes": 5884236, "pct": 46.86}],
+    "council": [{"party": "kmt", "seats": 344}], "council_total": 919,
+    "electors": 19576028, "ballots": 12730000, "turnout": 65.03, "prev_turnout": 60.97,
+    "flipped": ["66000"], "closest": ["10009"],       // city ids
+    "towns_led": {"kmt": 190}                         // townships where each party's candidate led
+  },
+  "cities": [{                                        // the 22 counties, most electors first; id = cities.json id
+    "id": "63000", "name": "臺北市", "office": "直轄市長",
+    "candidates": [{"no": 5, "name": "...", "party": "kmt", "party_name": "中國國民黨", "votes": 781312, "pct": 53.72, "elected": true}],  // most votes first
+    "winner": {"name", "party", "party_name", "votes", "pct"}, "runner_up": {...} | null,
+    "margin": 8.03, "margin_votes": 116726,           // winner minus runner-up
+    "electors": 2031431, "ballots": 1465498, "invalid": 11090, "turnout": 72.14,
+    "prev": {"date": "2022-11-26", "winner": {"name", "party", "party_name", "pct"}, "margin": 10.36, "turnout": 67.7},
+    "flipped": false,                                 // the winner's party differs from the 2022 winner's
+    "same_person": true,                              // the 2022 winner won again (flipped + same_person = changed party)
+    "turnout_change": 4.44,
+    "council": {"total": 61, "seats": [{"party", "party_name", "seats"}], "votes": [{"party", "party_name", "votes", "pct"}]},
+    "referendum": {"agree": 869730, "disagree": 540097, "agree_share": 0.6169, "turnout": 70.38},
+    "towns_led": {"kmt": 12}, "towns": 12
+  }],
+  "towns": [{                                         // the 368 townships, in world.json `counties` order
+    "id": "63000010", "name": "松山區", "city": "63000",
+    "lead": "kmt", "lead_name": "...", "lead_pct": 54.9, "margin": 10.31,
+    "dpp": 44.59, "kmt": 54.9,                        // each party's candidate's share; null when it ran none
+    "electors": 152565, "turnout": 72.71,
+    "prev_lead": "kmt", "prev_dpp": 30.5, "prev_kmt": 44.1, "prev_turnout": 69.28,   // 2022; null when unknown
+    "ref_agree": 0.6242
+  }],
+  "referendum": {"case": 22, "question": "...", "date": "2026-11-28", "result": "通過" | "不通過",
+                 "agree", "disagree", "valid", "invalid", "electors", "agree_share", "turnout", "agree_of_electors",
+                 "rule": "...", "counties_agree": 22, "towns_agree": 360, "source": "cec_2026_referendum"}
+}
+```
+
+`election_lenses.json` has the lenses.json shape (`vintage`, `groups` = `[{"id": "elections", "name": "選舉"}]`,
+`lenses`); `main.js` puts its group first and its lenses before the others. Lens ids (a contract with the
+frontend): `elec_lead` (category: the party with the most votes in the hex), `elec_margin` (DPP share minus KMT
+share), `elec_flip` (category: the township's leading party against 2022), `elec_turnout` (pct) and `ref_nuclear`
+(pct, agree ÷ valid). `elec_margin` uses the extra format **`pp`**: signed percentage points (not a fraction), null where a party ran no candidate. Township values are
+spread to hexes with the lenses.py weights, using each township's electors as its weight.
+
+## industry.json
+
+Produced by `pipeline/build/industry.py`; optional. The **resources.json shape** (`vintage`, `sources`, `types`,
+`items`, `summary`), with `category: "industry"` on every type and an extra `"town"` (TOWNCODE) on every item.
+`main.js` appends its types and items to the resources, so industry sites share the resources layer, tooltips and
+the Energy & Resources advisor. Two units: heavy-industry types carry 10,000 tonnes CO2e a year (`moenv_ghg`),
+cluster types the number of establishments (`ics_census_towns`); they are never added together.

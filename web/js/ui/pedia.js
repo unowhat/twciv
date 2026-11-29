@@ -14,7 +14,7 @@ const inkOn = (hex) => {
 };
 const CATEGORY = { energy: "能源", mineral: "礦產", agri: "農業", other: "其他" };
 const SCALE_NAME = { log: "對數", linear: "線性" };
-const SOURCE_URL = "https://github.com/i-am-alvin/taiwanciv";
+const SOURCE_URL = "https://github.com/unowhat/twciv";
 const UPSTREAM_URL = "https://karpathy.ai/usaciv/"; // the original's own address (its index.html canonical)
 const DEFAULT_PAGE = "About this map";
 const num = (v) => (Number.isFinite(v) ? v.toLocaleString("zh-TW") : "–");
@@ -137,7 +137,8 @@ export function initPedia(data) {
         <p>${esc(s.description || "")}<br>
         <span class="muted">${[s.publisher, s.license, s.vintage].filter(Boolean).map(esc).join(" · ")}${
           s.homepage ? ` · <a href="${esc(s.homepage)}" target="_blank" rel="noopener">官方網站</a>` : ""}</span></p>
-        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url || "")}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}
+        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url || "")}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>
+        ${s.files_more ? `<p class="muted">另有 ${s.files_more} 個同類檔案（每個鄉鎮市區或工廠一個），網址規則相同。</p>` : ""}`).join("")}
       <p class="muted">地圖引擎改編自 Andrej Karpathy 的 <a href="${UPSTREAM_URL}" target="_blank" rel="noopener">usaciv</a>（MIT 授權）；
       本站原始碼：<a href="${SOURCE_URL}" target="_blank" rel="noopener">${esc(SOURCE_URL.replace(/^https:\/\//, ""))}</a></p>` },
   ];
