@@ -59,12 +59,16 @@ RELIEF_NOTE = (
 )
 
 URBAN_MIN_PCT = 30
+# A hex is forest only when trees cover at least this share of its land. Taiwan is about 59% forest by the national land-use
+# survey, but the satellite classes orchards, betel-nut groves and street trees as trees too, and "the largest class wins"
+# turns a hex that is 45% trees into a forest hex: without this floor 78% of the land hexes came out as forest.
+FOREST_MIN_PCT = 90
 BROADLEAF_MAX_M, MIXED_MAX_M = 1500, 2500  # Taiwan's forest zones: broadleaf below, mixed, then conifer above
 # id, key, name, colour, WorldCover codes, rule. Ids are fixed by docs/DATA_CONTRACTS.md (the frontend draws them).
 COVER = [
-    (1, "forest_deciduous", "闊葉林", "#4f7a35", [10], f"樹林（10）是最大類別，且格的平均高程低於 {BROADLEAF_MAX_M:,} m：低地與淺山的常綠闊葉林。"),
-    (2, "forest_evergreen", "針葉林", "#2f5a3a", [10], f"樹林是最大類別，且平均高程在 {MIXED_MAX_M:,} m 以上：鐵杉、雲杉與冷杉。"),
-    (3, "forest_mixed", "針闊葉混合林", "#43703f", [10], f"樹林是最大類別，且平均高程在 {BROADLEAF_MAX_M:,}–{MIXED_MAX_M:,} m：櫟林、樟楠類與針葉樹混生。"),
+    (1, "forest_deciduous", "闊葉林", "#4f7a35", [10], f"樹林（10）占格內陸地 ≥ {FOREST_MIN_PCT}%，且格的平均高程低於 {BROADLEAF_MAX_M:,} m：低地與淺山的常綠闊葉林。"),
+    (2, "forest_evergreen", "針葉林", "#2f5a3a", [10], f"樹林占格內陸地 ≥ {FOREST_MIN_PCT}%，且平均高程在 {MIXED_MAX_M:,} m 以上：鐵杉、雲杉與冷杉。"),
+    (3, "forest_mixed", "針闊葉混合林", "#43703f", [10], f"樹林占格內陸地 ≥ {FOREST_MIN_PCT}%，且平均高程在 {BROADLEAF_MAX_M:,}–{MIXED_MAX_M:,} m：櫟林、樟楠類與針葉樹混生。"),
     (4, "scrub", "灌叢", "#c9b07a", [20], "灌叢（20）是最大類別。"),
     (5, "grassland", "草地", "#a9b35a", [30], "草地（30）是最大類別：高山箭竹草原、河岸草地、公園與草坪。"),
     (6, "pasture", "牧草地", "#8fb04e", [], "未繪製：WorldCover 沒有牧草地類別（放牧地歸在草地或農地）。"),
@@ -77,6 +81,8 @@ COVER = [
 COVER_NOTE = (
     "取自 ESA WorldCover 2021（10 m，讀其 1/16 概覽層：像素約 148 m），在每個臺灣六角格內以格點取樣（約 500 點）。"
     "永久水體（80）與無資料像素不計；比例以其餘陸地點計算、四捨五入到整數百分比，都市門檻套用在四捨五入後的建成區比例。"
+    f"樹林要占格內陸地 {FOREST_MIN_PCT}% 以上才算森林格，否則由其餘類別中最大的一類決定（衛星把果園、檳榔園與行道樹也算成樹，"
+    "國土利用調查的森林只占約 59%）。"
     "WorldCover 只有單一樹林類別，所以森林類型依臺灣植群的海拔帶、以格的平均高程判定（闊葉林低於 "
     f"{BROADLEAF_MAX_M:,} m、混合林到 {MIXED_MAX_M:,} m、以上為針葉林）。WorldCover 沒有牧草地類別，所以各處牧草地皆為 0。"
     "境外格（福建沿岸）的地表覆蓋為 0（無）。"
@@ -135,7 +141,15 @@ def dominant_cover(counts: Counter, land: int, elev_m: float = 0.0) -> int:
     if best is None:
         return 0  # only developed land below the urban threshold
     if best == "forest":
-        return forest_id(elev_m)
+        if round(100 * counts[10] / land) >= FOREST_MIN_PCT:
+            return forest_id(elev_m)
+        # too few trees for a forest hex: the largest other class decides (a hex that is only trees and built land stays forest)
+        rest, rest_n = None, 0
+        for g, codes in GROUPS.items():
+            n = sum(counts[c] for c in codes)
+            if g != "forest" and n > rest_n:
+                rest, rest_n = g, n
+        return GROUP_ID[rest] if rest else forest_id(elev_m)
     return GROUP_ID[best]
 
 
