@@ -709,16 +709,17 @@ function planCell(env, i) {
     return idx.slice(0, n).map((k, j) => [SPOTS[k][0] + (hash01(i, salt + 40 + j) - 0.5) * 0.1, SPOTS[k][1] + (hash01(i, salt + 60 + j) - 0.5) * 0.08]);
   };
 
-  // Forests on flat ground: clumps of trees, more and smaller as the zoom grows.
+  // Forests on flat ground: clumps of trees, more and smaller as the zoom grows. Taiwan is mostly forest, so every
+  // forest stamp is thinned by FOREST_LIGHT (a lighter wood leaves the ground colour and the roads readable).
   if (isForest && forestPct >= 20 && !onHill) {
     const d = forestPct / 100;
-    const n = lod === "far" ? (d >= 0.45 ? 1 : 0) : lod === "mid" ? (d >= 0.6 ? 3 : 2) : lod === "near" ? (d >= 0.6 ? 4 : d >= 0.4 ? 3 : 2) : d >= 0.6 ? 5 : 3;
+    const n = Math.round(FOREST_LIGHT * (lod === "far" ? (d >= 0.45 ? 1 : 0) : lod === "mid" ? (d >= 0.6 ? 3 : 2) : lod === "near" ? (d >= 0.6 ? 4 : d >= 0.4 ? 3 : 2) : d >= 0.6 ? 5 : 3));
     const kind = cv === COVER.DECIDUOUS ? "decid" : cv === COVER.EVERGREEN ? (elev > 2200 ? "conifsnow" : "conif") : "mixed";
     const L = CLUMPS[n] || [];
     const f = lod === "far" ? 1.3 : 1;
     L.forEach(([px, py], k) => up("clump", kind, vary(20 + k, 8), px + (h(30 + k) - 0.5) * 0.1, py + (h(40 + k) - 0.5) * 0.06, f * (0.88 + h(50 + k) * 0.22)));
     if (close) {
-      spots(3, 300, 7).forEach(([px, py], k) => up("tree", kind === "decid" || (kind === "mixed" && k % 2) ? "decid" : "conif", vary(60 + k, 6), px, py, 0.8 + h(70 + k) * 0.2));
+      spots(1, 300, 7).forEach(([px, py], k) => up("tree", kind === "decid" || (kind === "mixed" && k % 2) ? "decid" : "conif", vary(60 + k, 6), px, py, 0.8 + h(70 + k) * 0.2));
     }
     if (cv === COVER.DECIDUOUS && close) spots(2, 320).forEach(([px, py], k) => up("tuft", "", vary(80 + k, 6), px, py, 0.9));
     return;
@@ -935,7 +936,7 @@ function planWoodedHills(c) {
   }
   // Trees: more where the forest is denser and the zoom closer; each stands on a mound's profile.
   const dens = Math.max(0.45, Math.min(1, forestPct / 75));
-  const total = Math.round((lod === "far" ? 4 : lod === "mid" ? 8 : lod === "near" ? 11 : 15) * dens);
+  const total = Math.round((lod === "far" ? 4 : lod === "mid" ? 8 : lod === "near" ? 11 : 15) * dens * FOREST_LIGHT);
   for (let k = 0; k < total; k++) {
     const [mx, my, f] = mounds[k % Math.min(mounds.length, n + 1)];
     const u = (h(100 + k) - 0.5) * 1.8; // -0.9 … 0.9 across the mound
@@ -947,7 +948,7 @@ function planWoodedHills(c) {
   }
   // A few trees on the flat around the foot, so the hill stands in woods rather than on a lawn.
   if (lod !== "far") {
-    for (let k = 0, m = lod === "mid" ? 2 : 4; k < m; k++) {
+    for (let k = 0, m = lod === "mid" ? 1 : 2; k < m; k++) {
       const tx = (h(200 + k) - 0.5) * 1.3, ty = 0.42 + h(210 + k) * 0.22;
       const kind = conif || (mixed && h(220 + k) < 0.5) ? "conif" : "decid";
       up("tree", kind, vary(230 + k, 6), tx, ty, 0.6 + h(240 + k) * 0.2);
@@ -1089,6 +1090,8 @@ function blobPath(g, x, y, rx, ry, r, n = 9, wob = 0.3) {
   }
   g.closePath();
 }
+
+const FOREST_LIGHT = 0.55; // share of the original forest stamps that are drawn (1 = as before)
 
 // --- trees -------------------------------------------------------------------------------------------------------
 
@@ -1299,7 +1302,7 @@ function paintMountain(g, upx, v, style) {
     }
   }
   if (S.trees) {
-    const n = 5 + Math.floor(r() * 3);
+    const n = 3 + Math.floor(r() * 2); // trees on a wooded mountain
     const ts = [];
     for (let k = 0; k < n; k++) ts.push([(k / (n - 1) - 0.5) * 1.05 + (r() - 0.5) * 0.1, 0.03 + r() * 0.1, 0.17 + r() * 0.09]);
     ts.sort((p, q) => p[1] - q[1]);
@@ -1747,7 +1750,7 @@ function paintRidge(g, upx, v, arg) {
   g.fillStyle = gr;
   g.fillRect(-1.3, -1.1, 2.6, 2.3);
   // Canopy texture on the face: dark dabs with lit tops, plus a few gullies running down.
-  const dabs = Math.round((dens === "d" ? 90 : 55) * Math.min(1, upx / 40));
+  const dabs = Math.round((dens === "d" ? 90 : 55) * FOREST_LIGHT * Math.min(1, upx / 40));
   for (let k = 0; k < dabs; k++) {
     const q = Math.floor(r() * N), s = 0.12 + r() * 0.85;
     const cx = crest[q][0] + (foot[q][0] - crest[q][0]) * s, cy = crest[q][1] + (foot[q][1] - crest[q][1]) * s;
@@ -1783,7 +1786,7 @@ function paintRidge(g, upx, v, arg) {
   g.lineWidth = Math.max(px * 1.5, 0.012);
   g.stroke();
   // Crowns along the crest, back to front.
-  const step = dens === "d" ? 0.07 : 0.11;
+  const step = (dens === "d" ? 0.07 : 0.11) / FOREST_LIGHT;
   const crowns = [];
   for (let t = -0.94; t <= 0.94; t += step * (0.75 + r() * 0.5)) {
     const q = Math.round(((t + 1) / 2) * N), env = envs[q];

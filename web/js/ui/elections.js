@@ -72,7 +72,7 @@ export function electionSection(id) {
   const rest = c.candidates.slice(4);
   const max = Math.max(...c.candidates.map((x) => x.pct), 1);
   const row = (x) => `<div class="el-row${x.elected ? " win" : ""}">
-      <span class="el-name">${x.elected ? `<span class="el-won" title="當選">◎</span>` : ""}${esc(x.name)} ${partyChip(x.party)}</span>
+      <span class="el-name">${x.elected ? `<span class="el-won" title="當選">◎</span>` : ""}${esc(x.name)}${x.elected && c.recount ? `<span class="el-star" title="聲請重新驗票，結果未定">*</span>` : ""} ${partyChip(x.party)}</span>
       <span class="el-pct">${pct1(x.pct)}</span>
       <span class="el-bar"><i style="width:${((x.pct / max) * 100).toFixed(1)}%;background:${esc(partyOf(x.party).color)}"></i></span>
       <span class="el-votes">${int(x.votes)} 票</span></div>`;
@@ -83,6 +83,7 @@ export function electionSection(id) {
   const html = `
     <div class="el-head"><span class="el-tag ${out.kind}">${esc(out.tag)}</span>${out.note ? `<span class="muted">${esc(out.note)}</span>` : ""}
       <span class="muted el-prev">${year(c.prev.date)}：${esc(c.prev.winner.name)} ${partyChip(c.prev.winner.party)} ${pct1(c.prev.winner.pct)}</span></div>
+    ${c.recount ? `<div class="el-recount">* ${esc(c.recount.note)}（${esc(e.recounts_as_of.replace(/-/g, "/"))} 的消息）</div>` : ""}
     ${top.map(row).join("")}${others}
     <div class="el-meta">差距 <b>${c.margin.toFixed(c.margin < 1 ? 2 : 1)}</b> 個百分點（${int(c.margin_votes)} 票） · 投票率 <b>${pct1(c.turnout)}</b>
       <span class="muted">（${year(c.prev.date)}：${pct1(c.prev.turnout)}，${signed1(dT)}）</span></div>

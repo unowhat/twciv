@@ -44,6 +44,14 @@ PARTY = {
 OTHER = ("other", "其他政黨", "#b58ad6")
 PARTY_ORDER = ["kmt", "dpp", "tpp", "npp", "ind", "other"]
 
+# Counts that a court has been asked to recount (聲請驗票) and that had not been recounted when this was written. The
+# status comes from news reports, not from a downloaded file, so it is dated; remove an entry once its recount is done.
+RECOUNTS_AS_OF = "2026-12-02"
+RECOUNTS = {
+    "10009": {"date": "2026-12-07", "margin_votes": 173, "note": "雲林縣長選舉聲請重新驗票，預定 12/7 驗票，結果未定"},
+    "10015": {"date": "2026-12-04", "margin_votes": 357, "note": "花蓮縣長選舉聲請重新驗票，預定 12/4 驗票，結果未定"},
+}
+
 COUNT_NOTE = "中選會開票當晚的計票結果，正式結果以中選會公告為準。"
 PARTY_NOTE = "政黨為候選人登記的推薦政黨；「無黨籍」含未經政黨推薦而獲政黨支持的候選人。"
 
@@ -123,6 +131,7 @@ def county_record(code: str, c: dict, prev: dict, ref: dict, towns: list[dict]) 
             "margin": round(porder[0]["pct"] - porder[1]["pct"], 2) if len(porder) > 1 else None,
             "turnout": prev["turnout"],
         },
+        "recount": RECOUNTS.get(code),  # a recount has been asked for: the winner is not final
         "flipped": pid(pw["party"]) != pid(w["party"]),  # the winner's party differs from the 2022 winner's
         "same_person": pw["name"] == w["name"],
         "turnout_change": round(c["turnout"] - prev["turnout"], 2),
@@ -240,6 +249,7 @@ def build() -> None:
     }
     doc = {
         "election": {"name": now["name"], "date": now["date"], "data_time": now["data_time"], "stations": now["stations"],
+                     "recounts_as_of": RECOUNTS_AS_OF,
                      "note": COUNT_NOTE, "party_note": PARTY_NOTE, "source": SRC,
                      "prev": {"name": prev["name"], "date": prev["date"], "source": SRC_PREV}},
         "parties": party_table(used),

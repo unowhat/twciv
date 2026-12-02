@@ -91,11 +91,13 @@ export function mount(ctx) {
   if (hasLens("elec_flip")) fBody.insertAdjacentHTML("beforeend", `<button type="button" class="adv-mini" data-pick="elec_flip">在地圖上看各鄉鎮的變化</button>`);
 
   // --- closest races ----------------------------------------------------------------------------------------------
-  const cBody = section(el, { title: "最接近的選戰", note: "當選人領先第二名的幅度（得票率的百分點）最小的縣市，括號內是相差的票數。" });
+  const pending = doc.cities.filter((c) => c.recount);
+  const cBody = section(el, { title: "最接近的選戰", note: "當選人領先第二名的幅度（得票率的百分點）最小的縣市，括號內是相差的票數。"
+    + (pending.length ? `<br><b>*</b> ${pending.map((c) => esc(c.name)).join("、")}已聲請重新驗票，驗票前結果未定（${esc(e.recounts_as_of.replace(/-/g, "/"))} 的消息）。` : "") });
   barList(cBody, {
     rank: true, ariaLabel: "差距最小的縣市",
     rows: [...doc.cities].sort((a, b) => a.margin - b.margin).slice(0, 6).map((c) => ({
-      key: c.id, label: c.name, sub: `${c.winner.name} 對 ${c.runner_up?.name || ""}（${int(c.margin_votes)} 票）`,
+      key: c.id, label: c.name + (c.recount ? "*" : ""), sub: `${c.winner.name} 對 ${c.runner_up?.name || ""}（${int(c.margin_votes)} 票）`,
       value: c.margin, text: `${c.margin.toFixed(2)} 點`, color: color(c.winner.party), city: c,
     })),
     onHover: (row) => hoverCity(row?.city), onClick: (row) => openCity(row.city),
