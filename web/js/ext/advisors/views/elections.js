@@ -1,8 +1,8 @@
 // Elections advisor: the 2026 local elections (elections.json, pipeline/build/elections.py) and the referendum
 // held the same day. Every number comes from the file; the party colours are its `parties` table.
-import { esc } from "../core/util.js";
+import { esc, fin } from "../core/util.js";
 import { int } from "../core/fmt.js";
-import { barList, shareBar } from "../core/charts.js";
+import { barList, shareBar, stackedBars } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, mapPicker, sourcesHtml } from "../core/view.js";
 import { setElections, partyOf, partyChip, outcomeOf, pct1, share1, signed1 } from "../../../ui/elections.js";
@@ -24,6 +24,20 @@ export function mount(ctx) {
   // Map handle of a county: its index in world.json states.
   const states = app.w.raw.states || [];
   const stateIdx = new Map(states.map((s, i) => [String(s.fips), i]));
+  const cityName = new Map(doc.cities.map((c) => [String(c.id), c.name]));
+  let townCells = null; // TOWNCODE → the hexes of that township (built on first use)
+  const cellsOf = (geoid) => {
+    if (!townCells) {
+      townCells = new Map();
+      const { county, counties } = app.w.raw;
+      for (let i = 0; i < county.length; i++) {
+        if (county[i] < 0) continue;
+        const g = String(counties[county[i]].geoid);
+        (townCells.get(g) || townCells.set(g, new Set()).get(g)).add(i);
+      }
+    }
+    return townCells.get(String(geoid)) || null;
+  };
   const hoverCity = (c) => link.hover(c && stateIdx.has(String(c.id)) ? { states: new Set([stateIdx.get(String(c.id))]), dimOthers: true, label: c.name } : null);
   const openCity = (c) => app.selectCity(String(c.id), { fly: true });
   const hoverCities = (list, label) => link.hover(list.length ? { states: new Set(list.map((c) => stateIdx.get(String(c.id))).filter((i) => i != null)), dimOthers: true, label } : null);
@@ -103,6 +117,23 @@ export function mount(ctx) {
     onHover: (c) => hoverCity(c), onClick: (c) => openCity(c),
   });
 
+  // --- councils ---------------------------------------------------------------------------------------------------
+  const kBody = section(el, {
+    title: `議會：${int(n.council_total)} 席`, kicker: "縣市議員",
+    note: "各縣市議會的政黨席次（當選人的登記政黨），每一列換算成百分比。無黨籍議員在許多縣市是最大的一群。",
+  });
+  shareBar(kBody, { parts: n.council.map((m) => ({ key: m.party, label: short(m.party), value: m.seats, color: color(m.party), text: `${m.seats} 席` })) });
+  const keys = doc.parties.filter((p) => n.council.some((m) => m.party === p.id)).map((p) => ({ key: p.id, label: p.short, color: p.color }));
+  stackedBars(kBody, {
+    normalize: true, keys, fmt: (v) => `${v} 席`, ariaLabel: "各縣市議會席次",
+    rows: doc.cities.map((c) => {
+      const parts = {};
+      for (const s of c.council.seats) parts[s.party] = (parts[s.party] || 0) + s.seats;
+      return { key: c.id, label: c.name, parts, total: c.council.total, text: `${c.council.total} 席`, city: c };
+    }),
+    onHover: (x) => hoverCity(x?.row.city), onClick: (x) => openCity(x.row.city),
+  });
+
   // --- referendum -------------------------------------------------------------------------------------------------
   const rBody = section(el, {
     title: `核電公投：${r.result}`, kicker: `全國性公民投票第 ${r.case} 案`,
@@ -124,6 +155,31 @@ export function mount(ctx) {
     onHover: (row) => hoverCity(row?.city), onClick: (row) => openCity(row.city),
   });
   if (hasLens("ref_nuclear")) rBody.insertAdjacentHTML("beforeend", `<button type="button" class="adv-mini" data-pick="ref_nuclear">在地圖上看各鄉鎮的同意率</button>`);
+
+  // --- townships --------------------------------------------------------------------------------------------------
+  const wBody = section(el, {
+    title: `${doc.towns.length} 個鄉鎮市區`, kicker: "各地怎麼投",
+    note: "縣市長選舉在各鄉鎮市區的領先者：這是當地誰得票最多，不是誰當選。將游標移到列上會在地圖上標出該鄉鎮市區。",
+  });
+  const led = Object.entries(n.towns_led).map(([p, k]) => `${esc(short(p))} ${k} 個`).join("、");
+  wBody.insertAdjacentHTML("beforeend", `<p class="adv-note">領先的鄉鎮市區數：${led}。</p>`);
+  createTable(wBody, {
+    caption: "各鄉鎮市區的縣市長選舉結果", rows: doc.towns.map((t) => ({ ...t, key: String(t.id) })), sort: { key: "margin", dir: "asc" }, maxHeight: 360,
+    search: "搜尋鄉鎮市區、縣市", searchText: (t) => `${cityName.get(String(t.city)) || ""}${t.name} ${t.lead_name}`,
+    columns: [
+      { key: "name", label: "鄉鎮市區", align: "l", width: "minmax(0,1.3fr)", value: (t) => `${cityName.get(String(t.city))}${t.name}`,
+        html: (t) => `${esc(t.name)} <span class="sub">${esc(cityName.get(String(t.city)) || "")}</span>`, text: (t) => `${cityName.get(String(t.city)) || ""}${t.name}` },
+      { key: "lead", label: "領先", align: "l", width: "minmax(0,1.2fr)", value: (t) => t.lead + t.lead_name, html: (t) => `${partyChip(t.lead)} ${esc(t.lead_name)}`, text: (t) => `${t.lead_name}（${short(t.lead)}）` },
+      { key: "margin", label: "差距", width: "50px", value: (t) => t.margin, text: (t) => (fin(t.margin) ? t.margin.toFixed(1) : "–"), title: "領先第二名的百分點" },
+      { key: "turnout", label: "投票率", width: "58px", value: (t) => t.turnout, text: (t) => pct1(t.turnout) },
+      { key: "ref", label: "核電同意", width: "64px", value: (t) => t.ref_agree, text: (t) => share1(t.ref_agree), hideBelow: 420 },
+    ],
+    onHover: (t) => {
+      const cells = t ? cellsOf(t.id) : null;
+      link.hover(cells?.size ? { cells, dimOthers: true, label: `${cityName.get(String(t.city)) || ""}${t.name}` } : null);
+    },
+    onClick: (t) => { const c = doc.cities.find((x) => String(x.id) === String(t.city)); if (c) openCity(c); },
+  });
 
   el.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-pick]");
