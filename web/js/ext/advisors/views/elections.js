@@ -5,6 +5,7 @@ import { int } from "../core/fmt.js";
 import { barList, shareBar, stackedBars } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, mapPicker, sourcesHtml } from "../core/view.js";
+import { countyIconHtml } from "../../../ui/countyIcons.js";
 import { setElections, partyOf, partyChip, outcomeOf, pct1, share1, signed1 } from "../../../ui/elections.js";
 
 const AGREE = "#e8912d", DISAGREE = "#4fb3a5";
@@ -83,7 +84,7 @@ export function mount(ctx) {
   barList(fBody, {
     ariaLabel: "政黨輪替的縣市",
     rows: flips.sort((a, b) => Number(a.same_person) - Number(b.same_person) || a.margin - b.margin).map((c) => ({
-      key: c.id, label: c.name, sub: c.same_person ? `${c.winner.name}連任，${short(c.prev.winner.party)} → ${short(c.winner.party)}` : `${short(c.prev.winner.party)} → ${short(c.winner.party)}　${c.winner.name}`,
+      key: c.id, icon: countyIconHtml(c.id, 20), label: c.name, sub: c.same_person ? `${c.winner.name}連任，${short(c.prev.winner.party)} → ${short(c.winner.party)}` : `${short(c.prev.winner.party)} → ${short(c.winner.party)}　${c.winner.name}`,
       value: c.margin, text: `贏 ${c.margin.toFixed(c.margin < 1 ? 2 : 1)} 點`, color: color(c.winner.party), city: c,
     })),
     onHover: (row) => hoverCity(row?.city), onClick: (row) => openCity(row.city),
@@ -97,7 +98,7 @@ export function mount(ctx) {
   barList(cBody, {
     rank: true, ariaLabel: "差距最小的縣市",
     rows: [...doc.cities].sort((a, b) => a.margin - b.margin).slice(0, 6).map((c) => ({
-      key: c.id, label: c.name + (c.recount ? "*" : ""), sub: `${c.winner.name} 對 ${c.runner_up?.name || ""}（${int(c.margin_votes)} 票）`,
+      key: c.id, icon: countyIconHtml(c.id, 20), label: c.name + (c.recount ? "*" : ""), sub: `${c.winner.name} 對 ${c.runner_up?.name || ""}（${int(c.margin_votes)} 票）`,
       value: c.margin, text: `${c.margin.toFixed(2)} 點`, color: color(c.winner.party), city: c,
     })),
     onHover: (row) => hoverCity(row?.city), onClick: (row) => openCity(row.city),
@@ -109,7 +110,7 @@ export function mount(ctx) {
     caption: "各縣市的縣市長選舉結果", rows: doc.cities.map((c) => ({ ...c, key: String(c.id) })), sort: { key: "margin", dir: "asc" }, maxHeight: 420,
     search: "搜尋縣市、當選人", searchText: (c) => `${c.name} ${c.winner.name} ${partyOf(c.winner.party).name}`,
     columns: [
-      { key: "name", label: "縣市", align: "l", width: "64px", value: (c) => c.name, text: (c) => c.name },
+      { key: "name", label: "縣市", align: "l", width: "92px", value: (c) => c.name, html: (c) => `${countyIconHtml(c.id, 20)} ${esc(c.name)}`, text: (c) => c.name },
       { key: "winner", label: "當選人", align: "l", width: "minmax(0,1fr)", value: (c) => c.winner.party + c.winner.name,
         html: (c) => `${partyChip(c.winner.party)} ${esc(c.winner.name)}${c.flipped && !c.same_person ? ` <span class="adv-flip" title="政黨輪替">輪替</span>` : ""}`, text: (c) => `${c.winner.name}（${short(c.winner.party)}）` },
       { key: "pct", label: "得票率", width: "58px", value: (c) => c.winner.pct, text: (c) => pct1(c.winner.pct) },
@@ -151,7 +152,7 @@ export function mount(ctx) {
   barList(rBody, {
     compact: true, max: 1, ariaLabel: "各縣市的公投同意率",
     rows: [...doc.cities].sort((a, b) => b.referendum.agree_share - a.referendum.agree_share).map((c) => ({
-      key: c.id, label: c.name, sub: short(c.winner.party), value: c.referendum.agree_share, text: share1(c.referendum.agree_share),
+      key: c.id, icon: countyIconHtml(c.id, 18), label: c.name, sub: short(c.winner.party), value: c.referendum.agree_share, text: share1(c.referendum.agree_share),
       color: c.referendum.agree_share > 0.5 ? AGREE : DISAGREE, city: c,
     })),
     onHover: (row) => hoverCity(row?.city), onClick: (row) => openCity(row.city),

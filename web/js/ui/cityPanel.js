@@ -3,6 +3,7 @@ import { esc } from "../format.js";
 import { isCapital } from "../world.js";
 import { electionSection } from "./elections.js";
 import { leadersSection } from "./leaders.js";
+import { countyIconHtml } from "./countyIcons.js";
 import { yieldGrid, amenities, industries, gdpRow, gdpLabel, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
@@ -39,7 +40,7 @@ export function openCityPanel(city, ctx) {
     kind: "city",
     stripe: col,
     title: city.name,
-    titleHtml: `${isCapital(city) ? `<span class="cap" title="首都">★</span> ` : ""}${esc(city.name)}`,
+    titleHtml: `${countyIconHtml(city.id, 44, "cty-ico cty-ico-head")}${isCapital(city) ? `<span class="cap" title="首都">★</span> ` : ""}${esc(city.name)}`,
     sub: `${sub}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [

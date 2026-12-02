@@ -7,6 +7,7 @@ import { esc } from "../../format.js";
 import { SERIF, SANS } from "../../fonts.js";
 import { partyOf, pct1, signed1, share1 } from "../../ui/elections.js";
 import { siteLabel } from "../../app/share.js";
+import { loadCountyIcon, countyIconLabel } from "../../ui/countyIcons.js";
 
 const W = 1080, H = 1440, PAD = 68;
 const INK = "#efe4c6", DIM = "#b9ab88", GOLD = "#c9a45c", GOLD_BRIGHT = "#ecd08e", AGREE = "#e8912d", DISAGREE = "#4fb3a5";
@@ -75,7 +76,7 @@ function section(g, label, y) {
 }
 
 /** The card for one township. `t` is a towns[] record, `c` its county's cities[] record. */
-export function drawCard(doc, t, c) {
+export function drawCard(doc, t, c, icon = null) {
   const e = doc.election, r = doc.referendum;
   const cv = document.createElement("canvas");
   cv.width = W;
@@ -100,6 +101,23 @@ export function drawCard(doc, t, c) {
   text(g, `我家那區 · ${String(e.date).slice(0, 4)} 地方選舉`, PAD, 100, { size: 30, color: GOLD, spacing: 5 });
   text(g, c.name, PAD, 168, { size: 46, color: DIM });
   text(g, t.name, PAD, 288, { size: 120, color: GOLD_BRIGHT, font: SERIF, bold: true });
+  if (icon) {
+    // the county's icon, in a round cream seal, at the top right
+    const S = 196, cx = W - PAD - S / 2, cy = 168;
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.5)";
+    g.shadowBlur = 14;
+    g.beginPath();
+    g.arc(cx, cy, S / 2, 0, Math.PI * 2);
+    g.fillStyle = "rgba(255,244,214,.97)";
+    g.fill();
+    g.restore();
+    g.lineWidth = 5;
+    g.strokeStyle = "#a8833f";
+    g.stroke();
+    g.drawImage(icon, cx - S * 0.43, cy - S * 0.43, S * 0.86, S * 0.86);
+    text(g, countyIconLabel(c.id), cx, cy + S / 2 + 38, { size: 26, color: DIM, align: "center" });
+  }
 
   // --- the county election in this township
   section(g, "縣市長選舉 · 這一區誰領先", 372);
@@ -251,12 +269,16 @@ export function installHomeCard(app, doc) {
     townSel.innerHTML = list.map((t) => `<option value="${esc(String(t.id))}">${esc(t.name)}</option>`).join("");
     if (keep && list.some((t) => String(t.id) === String(keep))) townSel.value = String(keep);
   }
-  function render() {
+  let token = 0;
+  async function render() {
     const t = towns.get(townSel.value);
     if (!t) return;
     current = t;
     const c = cities.get(String(t.city));
-    const card = drawCard(doc, t, c);
+    const mine = ++token;
+    const icon = await loadCountyIcon(c.id); // before drawing: the card is a canvas
+    if (mine !== token) return; // another township was picked meanwhile
+    const card = drawCard(doc, t, c, icon);
     canvas.width = card.width;
     canvas.height = card.height;
     canvas.getContext("2d").drawImage(card, 0, 0);

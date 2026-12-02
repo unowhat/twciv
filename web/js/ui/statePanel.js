@@ -3,6 +3,7 @@ import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
 import { electionSection } from "./elections.js";
 import { leadersSection } from "./leaders.js";
+import { countyIconHtml } from "./countyIcons.js";
 import { yieldGrid, amenities, industries, gdpRow, gdpLabel, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
 /**
@@ -40,6 +41,7 @@ export function openStatePanel(idx, ctx) {
     kind: "state",
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
+    titleHtml: `${countyIconHtml(geo.fips, 44, "cty-ico cty-ico-head")}${esc(name)}`,
     sub: [st.name_en || geo.name_en, abbr, geo.fips ? `縣市代碼 ${geo.fips}` : ""].filter(Boolean).map(esc).join(" · "),
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [

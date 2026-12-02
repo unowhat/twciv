@@ -5,6 +5,7 @@ import { drawBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
 import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "./ui/tooltip.js";
 import { setLeaders } from "./ui/leaders.js";
+import { onCountyIconLoad } from "./ui/countyIcons.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
@@ -1338,6 +1339,7 @@ async function main() {
     modeParams: { get: () => modes.modeParams, enumerable: true },
   });
   window.__app = app;
+  onCountyIconLoad(() => requestDraw()); // a county icon arrived: redraw the banners that use it
 
   // --- go --------------------------------------------------------------------------------------------------------
   renderTopbar(nation);

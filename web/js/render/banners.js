@@ -21,6 +21,7 @@
 import { css, luminance, shade } from "../color.js";
 import { drawIcon, hasIcon } from "../icons.js";
 import { compact, popShort } from "../format.js";
+import { countyIconImage } from "../ui/countyIcons.js";
 import { LABEL as SERIF, SANS, isCJK } from "../fonts.js"; // Chinese names are set in a sans face at these sizes
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
@@ -708,11 +709,32 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       paintBanner(ctx, x, y, width, m, L, col, flags);
       ctx.restore();
     }
+    // The county's icon on the plate's left edge, in a round gold-rimmed seal; the election party dot sits on its lower right
+    // like a badge. A county without an icon keeps the dot on the plate's corner.
     const mark = state.cityMarks?.get?.(String(city.id));
-    if (mark) paintMark(ctx, x + 1, y + 1, mark);
+    const ico = countyIconImage(city.id);
+    let left = x;
+    if (ico) {
+      const S = Math.round(L.h * 1.85), icx = x - S / 2 + 1, icy = y + L.h / 2;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.shadowBlur = 3;
+      ctx.beginPath();
+      ctx.arc(icx, icy, S / 2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,244,214,0.96)";
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "#a8833f";
+      ctx.stroke();
+      ctx.restore();
+      ctx.drawImage(ico, icx - S * 0.43, icy - S * 0.43, S * 0.86, S * 0.86);
+      if (mark) paintMark(ctx, icx + S * 0.36, icy + S * 0.36, mark);
+      left = icx - S / 2;
+    } else if (mark) paintMark(ctx, x + 1, y + 1, mark);
     ctx.globalAlpha = 1;
 
-    hits.push({ x, y: y - tab, w: width, h: height + tab, city, specialty: m.spec?.key ?? null });
+    hits.push({ x: left, y: y - tab, w: width + (x - left), h: height + tab, city, specialty: m.spec?.key ?? null });
   }
   return hits;
 }

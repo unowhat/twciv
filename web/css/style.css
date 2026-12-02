@@ -625,3 +625,8 @@ body.hc-open #btn-home { background: linear-gradient(180deg, #5a4a24, #3a2f15); 
   .hc-preview { order: -1; }
   .hc-canvas { max-width: 300px; }
 }
+
+/* county icons (ui/countyIcons.js) */
+.cty-ico { display: inline-block; vertical-align: middle; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+.cty-ico-head { margin: -6px 10px -4px -2px; }
+.adv-bars .ic .cty-ico, .adv-table .cty-ico { margin-right: 2px; }
