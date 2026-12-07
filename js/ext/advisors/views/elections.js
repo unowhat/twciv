@@ -63,10 +63,11 @@ export function mount(ctx) {
     options: [...OPTIONS, { value: "terrain", label: "地形", lens: () => null }],
   });
 
+  const canHover = typeof matchMedia === "function" ? matchMedia("(hover: hover)").matches : true;
   // --- seats ------------------------------------------------------------------------------------------------------
   const sBody = section(el, {
     title: `${doc.cities.length} 席縣市長`, kicker: "誰執政",
-    note: `上：${year} 年當選人的政黨；下：${prevYear} 年。將游標移到色塊上，地圖會標出那些縣市。${esc(e.party_note)}`,
+    note: `上：${year} 年當選人的政黨；下：${prevYear} 年。${canHover ? "將游標移到色塊上，地圖會標出那些縣市。" : "點擊色塊可切換選舉地圖。"}${esc(e.party_note)}`,
   });
   const seatParts = (key) => n.mayors.filter((m) => m[key] > 0).map((m) => ({ key: m.party, label: short(m.party), value: m[key], color: color(m.party), text: `${m[key]} 席` }));
   const citiesOf = (party, prev) => doc.cities.filter((c) => (prev ? c.prev.winner.party : c.winner.party) === party);
@@ -105,7 +106,7 @@ export function mount(ctx) {
   });
 
   // --- every county -----------------------------------------------------------------------------------------------
-  const tBody = section(el, { title: "各縣市的結果", note: "點欄位名稱可排序；將游標移到列上會在地圖上標出該縣市，點擊則開啟它。" });
+  const tBody = section(el, { title: "各縣市的結果", note: canHover ? "點欄位名稱可排序；將游標移到列上會在地圖上標出該縣市，點擊則開啟它。" : "點欄位名稱可排序；點擊列可開啟該縣市。" });
   createTable(tBody, {
     caption: "各縣市的縣市長選舉結果", rows: doc.cities.map((c) => ({ ...c, key: String(c.id) })), sort: { key: "margin", dir: "asc" }, maxHeight: 420,
     search: "搜尋縣市、當選人", searchText: (c) => `${c.name} ${c.winner.name} ${partyOf(c.winner.party).name}`,
